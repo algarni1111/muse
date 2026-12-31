@@ -224,8 +224,8 @@ const post=i=>{const h=hash(i.title);return `${i.hook||HOOK[h%HOOK.length](i)}\n
 
 /* ---------- التصميم 1600×900 ---------- */
 let fonts=Promise.race([Promise.all([document.fonts.load('900 90px Alexandria','عطر'),document.fonts.load('700 40px Alexandria','ريال 12')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
-const PHOTO=[[/قلاي.*هوائي/,'img/airfryer.jpg']],pics={};
-const photo=i=>{const u=(PHOTO.find(p=>p[0].test(i.type||''))||[])[1];if(!u)return Promise.resolve(null);return pics[u]||=new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>{delete pics[u];r(null)};m.src=u})};
+const PHOTO=[[/قلاي.*هوائي/,'img/airfryer.jpg'],[/سيروم/,'img/serum.jpg'],[/عطر/,'img/perfume.jpg'],[/حذاء/,'img/sneaker.jpg'],[/مكنسة.*روبوت/,'img/robotvac.jpg'],[/يد تحكم/,'img/controller.jpg'],[/سماعة رأس/,'img/headphones.jpg'],[/شنطة سفر/,'img/suitcase.jpg'],[/مشغل بطارية/,'img/jumpstarter.jpg'],[/محضرة طعام/,'img/processor.jpg'],[/ساعة/,'img/watch-leather.jpg',/جلد/],[/ساعة/,'img/watch-black.jpg',/أسود|غوص/],[/ساعة/,'img/watch.jpg'],[/حامل جوال/,'img/phoneholder.jpg'],[/ماكينة قهوة/,'img/coffee.jpg'],[/منفاخ/,'img/inflator.jpg']],pics={};
+const photo=i=>{const u=(PHOTO.find(p=>p[0].test(i.type||'')&&(!p[2]||p[2].test(i.title||'')))||[])[1];if(!u)return Promise.resolve(null);return pics[u]||=new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>{delete pics[u];r(null)};m.src=u})};
 async function draw(cv,i,w){const m=await photo(i);m?draw3d(cv,i,w,m):drawFlat(cv,i,w)}
 function draw3d(cv,i,w,m){
  const g=cv.getContext('2d'),k=w/1600,C=CATS[i.cat]||CATS.home,X=1530,M=560,p=pct(i);cv.width=w;cv.height=Math.round(w*9/16);g.scale(k,k);g.direction='rtl';g.textAlign='right';g.textBaseline='alphabetic';
@@ -236,7 +236,7 @@ function draw3d(cv,i,w,m){
  const T=(t,x,y,z,wt,col,max)=>{const a=fit(t,z,wt,max);g.fillStyle=col;g.fillText(t,x,y);return a};
  const D=(t,x,y,z,wt,face,side,n,max)=>{const a=fit(t,z,wt,max);g.save();g.shadowColor='#000a';g.shadowBlur=26*k;g.shadowOffsetY=14*k;g.fillStyle=side;g.fillText(t,x-n,y+n);g.restore();g.fillStyle=side;for(let q=n;q>0;q--)g.fillText(t,x-q*.5,y+q);g.fillStyle=face;g.fillText(t,x,y);return a};
  D(i.type,X,205,118,900,'#fff','#8fa39a',6,M);
- T(i.brand||'',X,278,50,700,'#ffd98a',M);
+ T(i.brand||'',X,296,50,700,'#ffd98a',M);
  if(p){g.save();g.shadowColor='#0009';g.shadowBlur=30*k;g.shadowOffsetY=12*k;g.fillStyle='#8e1712';g.beginPath();g.roundRect(X-400,330,400,108,30);g.fill();g.restore();const r=g.createLinearGradient(0,322,0,430);r.addColorStop(0,'#ff6a3d');r.addColorStop(1,'#d5231b');g.fillStyle=r;g.beginPath();g.roundRect(X-400,322,400,108,30);g.fill();g.textAlign='center';T(`🔥 خصم \u2066${p}%\u2069`,X-200,396,58,900,'#fff',360);g.textAlign='right'}
  if(i.now){const a=D(num(i.now),X,626,160,900,gold(505,630),'#6d4508',9,430);T('ريال',X-a-24,626,50,700,'#fff',130)}else T('السعر بانتظار فحصك',X,610,60,700,'#fff',M);
  if(p){const t=`قبل ${num(i.before)} ريال`,a=T(t,X,722,54,700,'#dfe9e4',M);g.strokeStyle='#ff5a3c';g.lineWidth=7;g.beginPath();g.moveTo(X+8,704);g.lineTo(X-a-8,704);g.stroke()}
