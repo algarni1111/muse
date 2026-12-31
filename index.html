@@ -66,7 +66,7 @@ svg{display:block}
 .pr strong{font:900 19px/1.3 var(--disp);color:var(--c)}
 .card .pr{gap:3px 7px}.card .pr strong{flex:1 0 100%;font-size:23px;line-height:1.2}.card .pr small{font:700 13px var(--disp)}.card .pr .ask{font-size:15px;line-height:1.5}
 .card .off{padding:1px 9px;font-size:13px}
-.pr s{color:var(--soft);font-size:13px}
+.bf{color:var(--ink);font:700 14px/1.6 var(--disp);white-space:nowrap}.bf s{text-decoration:none;font-size:17px;padding:0 3px;background:linear-gradient(#f0503a,#f0503a) center 54%/100% 2px no-repeat}
 .meta{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--soft);margin-top:auto}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .new,.un{background:var(--gold);color:#241a02;border-radius:99px;font:700 11px/1.3 var(--disp);padding:3px 8px}
@@ -103,7 +103,7 @@ nav [aria-current=page] svg{fill:var(--gold2)}
 .det{padding-bottom:40px}
 .det .pic{border-radius:22px;margin-top:14px}
 .det h1{font:900 22px/1.4 var(--disp);margin-top:14px}
-.det>.wrap>.pr strong{font-size:34px}.det>.wrap>.pr s{font-size:18px}
+.det>.wrap>.pr strong{font-size:34px}.det>.wrap>.pr .bf{font-size:17px}.det>.wrap>.pr .bf s{font-size:23px}
 .off{background:var(--c);color:#fff;border-radius:99px;padding:3px 13px;font:700 15px/1.6 var(--disp)}
 .post{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff6dd;border-radius:16px;padding:14px;font-size:16px;line-height:1.85}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
@@ -164,7 +164,9 @@ dialog h2{font:900 20px/1.4 var(--disp);margin-bottom:6px}
 'use strict';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const num=n=>{n=Number(n);const d=Math.round(n*100)%100?2:0;return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+/* الخط يمر خلف الرقم فيبقى السعر السابق مقروءاً */
+const bef=i=>`<span class="bf">قبل <s>${num(i.before)}</s></span>`;
 const when=t=>new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{timeZone:'Asia/Riyadh',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const CATS={beauty:{n:'جمال وعطور',c:'#b83a72',d:'#7d1f49',p:'#fbdde9',i:'perfume'},shoes:{n:'أحذية وحقائب وساعات',c:'#87552f',d:'#54321a',p:'#f3dfca',i:'shoe'},cars:{n:'سيارات ورحلات',c:'#14789b',d:'#0a4a62',p:'#d2eff8',i:'car'},home:{n:'منزل ومطبخ',c:'#0f7455',d:'#084733',p:'#d3efe2',i:'pot'},tech:{n:'تقنية وألعاب',c:'#6a42bd',d:'#40237f',p:'#e4d9fa',i:'headphones'}};
@@ -247,6 +249,8 @@ let fonts=Promise.race([Promise.all([document.fonts.load('900 90px Alexandria','
 const PHOTO=[[/قلاي/,'img/airfryer.jpg'],[/سيروم/,'img/serum.jpg'],[/(^|\s)(ال)?عطر/,'img/perfume.jpg'],[/حذاء/,'img/sneaker.jpg'],[/مكنسة.*روبوت/,'img/robotvac.jpg'],[/مكنسة.*(لاسلكي|عمودي|عصا)/,'img/stickvac.jpg'],[/كاميرا.*سيار|داش ?كام/,'img/dashcam.jpg'],[/باور ?بانك/,'img/powerbank.jpg'],[/يد تحكم/,'img/controller.jpg'],[/سوار.*ذك/,'img/smartband.jpg'],[/سماع(ة|ات) (ال)?[أا]ذن/,'img/earbuds.jpg'],[/سماع(ة|ات) (ال)?[أا]لعاب/,'img/gameheadset.jpg'],[/(حقيبة|شنطة) (يد|كتف|توت|نسائية)/,'img/handbag.jpg'],[/كروكس|كلوق/,'img/clogs.jpg'],[/مكواة|كواية/,'img/steamer.jpg',/يدوي|محمول/],[/سماعة رأس/,'img/headphones.jpg'],[/شنطة سفر/,'img/suitcase.jpg'],[/مشغل بطارية/,'img/jumpstarter.jpg'],[/محضرة طعام/,'img/processor.jpg'],[/ساعة/,'img/watch-leather.jpg',/جلد/],[/ساعة/,'img/watch-black.jpg',/أسود|غوص/],[/ساعة/,'img/watch.jpg'],[/ماكينة قهوة/,'img/coffee.jpg'],[/منفاخ/,'img/inflator.jpg'],[/حامل جوال/,'img/phoneholder.jpg']],pics={};
 const foot=i=>i.checked?'السعر وقت الفحص':'السعر من البحث',vary=i=>i.cat==='shoes'?'يتغير بالمقاس واللون':'قد يتغير';
 const photo=i=>{const u=(PHOTO.find(p=>p[0].test(i.type||'')&&(!p[2]||p[2].test(i.title||'')))||[])[1];if(!u)return Promise.resolve(null);return pics[u]||=new Promise(r=>{const m=new Image,no=()=>{delete pics[u];r(null)},w=setTimeout(no,8e3);m.onload=()=>{clearTimeout(w);r(m)};m.onerror=()=>{clearTimeout(w);no()};m.src=u})};
+/* «قبل» ثم الرقم فوق خط الشطب، ثم «ريال» */
+const was=(g,i,X,y,z,max,col,line)=>{const n=num(i.before);let a,b,c;do{g.font=`800 ${z}px Alexandria,Tahoma,sans-serif`;a=g.measureText('قبل').width;b=g.measureText(n).width;c=g.measureText('ريال').width;z-=4}while(a+b+c+44>max&&z>26);const x=X-a-22;g.fillStyle=line;g.fillRect(x-b-8,y-z*.36,b+16,7);g.fillStyle=col;g.fillText('قبل',X,y);g.fillText(n,x,y);g.fillText('ريال',x-b-22,y)};
 const cut=(g,t,max)=>{while(g.measureText(t).width>max&&t!=='…')t=[...t.replace(/…$/,'')].slice(0,-1).join('')+'…';return t};
 async function draw(cv,i,w){const m=await photo(i);m?draw3d(cv,i,w,m):drawFlat(cv,i,w)}
 function draw3d(cv,i,w,m){
@@ -261,7 +265,7 @@ function draw3d(cv,i,w,m){
  if(i.brand){const y=165+g.measureText(i.type).actualBoundingBoxDescent;fit(i.brand,64,700,M);T(i.brand,X,y+12+g.measureText(i.brand).actualBoundingBoxAscent,64,700,'#ffd98a',M)}
  if(p){g.save();g.shadowColor='#0009';g.shadowBlur=30*k;g.shadowOffsetY=12*k;g.fillStyle='#8e1712';g.beginPath();g.roundRect(X-400,330,400,108,30);g.fill();g.restore();const r=g.createLinearGradient(0,322,0,430);r.addColorStop(0,'#ff6a3d');r.addColorStop(1,'#d5231b');g.fillStyle=r;g.beginPath();g.roundRect(X-400,322,400,108,30);g.fill();g.textAlign='center';T(`🔥 خصم \u2066${p}%\u2069`,X-200,396,58,900,'#fff',360);g.textAlign='right'}
  if(i.now){const a=D(num(i.now),X,626,160,900,gold(505,630),'#6d4508',3,430);T('ريال',X-a-24,626,50,700,'#fff',130)}else T('السعر بانتظار فحصك',X,610,60,700,'#fff',M);
- if(p){const t=`قبل ${num(i.before)} ريال`,a=T(t,X,722,54,700,'#dfe9e4',M);g.strokeStyle='#ff5a3c';g.lineWidth=7;g.beginPath();g.moveTo(X+8,704);g.lineTo(X-a-8,704);g.stroke()}
+ if(p)was(g,i,X,730,74,M,'#fff','#ff4a2e')
  if(i.now)T(`${foot(i)} و${vary(i)}`,X,808,30,500,'#fff',M);T('الصورة توضيحية وليست صورة المنتج نفسه',X,852,26,500,'#d5e2dc',M)}
 function drawFlat(cv,i,w){
  const g=cv.getContext('2d'),k=w/1600,C=CATS[i.cat]||CATS.home;cv.width=w;cv.height=Math.round(w*9/16);g.scale(k,k);g.direction='rtl';g.textAlign='right';g.textBaseline='alphabetic';
@@ -277,7 +281,7 @@ function drawFlat(cv,i,w){
  T(i.type,X,350,168,900,'#fff',M);
  T(i.brand||i.title,X,470,56,700,C.p,M);
  if(i.now){const a=T(num(i.now),X,650,176,900,'#ffe08a',560);T('ريال',X-a-24,650,58,700,'#fff',200)}else T('السعر بانتظار فحصك',X,620,74,700,'#fff',M);
- if(p){const t=`قبل ${num(i.before)} ريال`,a=T(t,X,752,64,700,C.p,M);g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(X+8,730);g.lineTo(X-a-8,730);g.stroke()}
+ if(p)was(g,i,X,756,78,M,'#fff','#ff4a2e')
  if(i.now)T(`${foot(i)} و${vary(i)}`,X,842,32,500,'#fff',M)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const i=e.target._i;fonts.then(()=>draw(e.target,i,Math.min(800,Math.round(e.target.clientWidth*Math.min(devicePixelRatio||1,2))||400)))}}),{rootMargin:'300px',scrollMargin:'300px'});
 const paint=(cv,i)=>{cv._i=i;io.observe(cv)};
@@ -299,7 +303,7 @@ function cards(grid,list,wait=0){
  for(const i of list){if(wait&&i.job!==L?.id)bones();if(!i.now&&!(last&&!last.now&&jobAt(last)===jobAt(i)))head('h'+jobAt(i),'مرشحات تحتاج فحصك');else if(i.now&&last&&!last.now)head('p'+jobAt(i),'من بحث سابق');last=i;
   i.isNew=!!L&&i.job===L.id&&!opened.has(i.id+i.job);let e=old.get(i.id);const g=sig(i);
   if(!e||e._s!==g){const n=document.createElement('button');n.className='card';n.dataset.id=i.id;n._s=g;n.style.setProperty('--c',CATS[i.cat].c);
-   n.innerHTML=`<canvas class="pic" aria-hidden="true"></canvas><span class="b">${i.isNew||(i.now&&!i.checked)?`<span class="tags">${i.isNew?'<span class="new">جديد</span>':''}${i.checked||!i.now?'':'<span class="un">السعر غير مؤكد</span>'}</span>`:''}<h3>${esc(i.title)}</h3><span class="pr">${i.now?`<strong>${num(i.now)} <small>ريال</small></strong>${pct(i)?`<s>${num(i.before)}</s><span class="off">خصم <bdi dir="ltr">${pct(i)}%</bdi></span>`:''}`:'<strong class="ask">تحقق من السعر</strong>'}</span><span class="meta"><span>${esc(i.status)}${twin(i)?'، توافق بحثين':''}</span><span>${score(i)}/100</span></span></span>`;
+   n.innerHTML=`<canvas class="pic" aria-hidden="true"></canvas><span class="b">${i.isNew||(i.now&&!i.checked)?`<span class="tags">${i.isNew?'<span class="new">جديد</span>':''}${i.checked||!i.now?'':'<span class="un">السعر غير مؤكد</span>'}</span>`:''}<h3>${esc(i.title)}</h3><span class="pr">${i.now?`<strong>${num(i.now)} <small>ريال</small></strong>${pct(i)?`${bef(i)}<span class="off">خصم <bdi dir="ltr">${pct(i)}%</bdi></span>`:''}`:'<strong class="ask">تحقق من السعر</strong>'}</span><span class="meta"><span>${esc(i.status)}${twin(i)?'، توافق بحثين':''}</span><span>${score(i)}/100</span></span></span>`;
    if(e){n.style.animation='none';const a=document.activeElement===e;e.replaceWith(n);if(a)n.focus({preventScroll:true});if(prev===e)prev=n}else n.style.setProperty('--n',Math.min(fresh++,6));e=n;paint(n.querySelector('canvas'),i)}
   add(e)}
  bones();old.forEach(e=>{e.remove();moved=true});
@@ -358,7 +362,7 @@ function detail(){
  p.style.setProperty('--c',C.c);
  p.innerHTML=`<div class="obar"><div class="wrap"><button data-back aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><b>${C.n}</b></div></div><div class="wrap">
  <canvas class="pic" role="img" aria-label="تصميم منشور ${esc(i.type)}"></canvas>
- <h1>${esc(i.title)}</h1><div class="pr">${i.now?`<strong>${num(i.now)} ريال</strong>`:'<strong>السعر غير مؤكد</strong>'}${d?`<s>${num(i.before)} ريال</s><span class="off">خصم <bdi dir="ltr">${d}%</bdi></span>`:''}${i.checked||!i.now?'':'<span class="un">السعر غير مؤكد</span>'}</div>
+ <h1>${esc(i.title)}</h1><div class="pr">${i.now?`<strong>${num(i.now)} ريال</strong>`:'<strong>السعر غير مؤكد</strong>'}${d?`${bef(i)}<span class="off">خصم <bdi dir="ltr">${d}%</bdi></span>`:''}${i.checked||!i.now?'':'<span class="un">السعر غير مؤكد</span>'}</div>
  <p style="font-size:14px;color:var(--soft)">${i.checked?`فحصته يدوياً ${when(i.checkedAt||i.at)}`:'سعر غير مؤرخ من نتائج البحث'}، و${i.cat==='shoes'?'السعر يتغير بالمقاس واللون':'قد يتغير السعر'}.</p>
  ${i.checked?'':`<p class="warn">${i.linkOk===false?'رابط المنتج لم يظهر في مصادر البحث، لذلك أفتح لك بحث أمازون بدلاً منه. ':''}السعر من نتائج البحث وقد يكون أقدم من سعر الصفحة. افتح المنتج وأكّده قبل النشر.</p>`}
  ${twin(i)?'<p class="warn">توافق عرض: ظهر المنتج نفسه في بحث الرئيسية وبحث الشركة، وكل بحث مستقل.</p>':''}
