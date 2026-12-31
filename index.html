@@ -261,7 +261,7 @@ function draw3d(cv,i,w,m){
  if(p){g.save();g.shadowColor='#0009';g.shadowBlur=30*k;g.shadowOffsetY=12*k;g.fillStyle='#8e1712';g.beginPath();g.roundRect(X-400,330,400,108,30);g.fill();g.restore();const r=g.createLinearGradient(0,322,0,430);r.addColorStop(0,'#ff6a3d');r.addColorStop(1,'#d5231b');g.fillStyle=r;g.beginPath();g.roundRect(X-400,322,400,108,30);g.fill();g.textAlign='center';T(`🔥 خصم \u2066${p}%\u2069`,X-200,396,58,900,'#fff',360);g.textAlign='right'}
  if(i.now){const a=D(num(i.now),X,626,160,900,gold(505,630),'#6d4508',3,430);T('ريال',X-a-24,626,50,700,'#fff',130)}else T('السعر بانتظار فحصك',X,610,60,700,'#fff',M);
  if(p){const t=`قبل ${num(i.before)} ريال`,a=T(t,X,722,54,700,'#dfe9e4',M);g.strokeStyle='#ff5a3c';g.lineWidth=7;g.beginPath();g.moveTo(X+8,704);g.lineTo(X-a-8,704);g.stroke()}
- T(`${foot(i)} و${vary(i)}`,X,808,30,500,'#fff',M);T('الصورة توضيحية وليست صورة المنتج نفسه',X,852,26,500,'#d5e2dc',M)}
+ if(i.now)T(`${foot(i)} و${vary(i)}`,X,808,30,500,'#fff',M);T('الصورة توضيحية وليست صورة المنتج نفسه',X,852,26,500,'#d5e2dc',M)}
 function drawFlat(cv,i,w){
  const g=cv.getContext('2d'),k=w/1600,C=CATS[i.cat]||CATS.home;cv.width=w;cv.height=Math.round(w*9/16);g.scale(k,k);g.direction='rtl';g.textAlign='right';g.textBaseline='alphabetic';
  const T=(t,x,y,size,wt,col,max)=>{g.fillStyle=col;let z=size;do{g.font=`${wt} ${z}px Alexandria,Tahoma,sans-serif`;z-=4}while(g.measureText(t).width>max&&z>26);t=cut(g,t,max);g.fillText(t,x,y);return g.measureText(t).width};
@@ -277,7 +277,7 @@ function drawFlat(cv,i,w){
  T(i.brand||i.title,X,470,56,700,C.p,M);
  if(i.now){const a=T(num(i.now),X,650,176,900,'#ffe08a',560);T('ريال',X-a-24,650,58,700,'#fff',200)}else T('السعر بانتظار فحصك',X,620,74,700,'#fff',M);
  if(p){const t=`قبل ${num(i.before)} ريال`,a=T(t,X,752,64,700,C.p,M);g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(X+8,730);g.lineTo(X-a-8,730);g.stroke()}
- T(`${foot(i)} و${vary(i)}`,X,842,32,500,'#fff',M)}
+ if(i.now)T(`${foot(i)} و${vary(i)}`,X,842,32,500,'#fff',M)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const i=e.target._i;fonts.then(()=>draw(e.target,i,Math.min(800,Math.round(e.target.clientWidth*Math.min(devicePixelRatio||1,2))||400)))}}),{rootMargin:'300px',scrollMargin:'300px'});
 const paint=(cv,i)=>{cv._i=i;io.observe(cv)};
 
@@ -298,7 +298,7 @@ function cards(grid,list,wait=0){
  for(const i of list){if(wait&&i.job!==L?.id)bones();if(!i.now&&!(last&&!last.now&&jobAt(last)===jobAt(i)))head('h'+jobAt(i),'مرشحات تحتاج فحصك');else if(i.now&&last&&!last.now)head('p'+jobAt(i),'من بحث سابق');last=i;
   i.isNew=!!L&&i.job===L.id&&!opened.has(i.id+i.job);let e=old.get(i.id);const g=sig(i);
   if(!e||e._s!==g){const n=document.createElement('button');n.className='card';n.dataset.id=i.id;n._s=g;n.style.setProperty('--c',CATS[i.cat].c);
-   n.innerHTML=`<canvas class="pic" aria-hidden="true"></canvas><span class="b">${i.isNew||!i.checked?`<span class="tags">${i.isNew?'<span class="new">جديد</span>':''}${i.checked?'':'<span class="un">السعر غير مؤكد</span>'}</span>`:''}<h3>${esc(i.title)}</h3><span class="pr">${i.now?`<strong>${num(i.now)} <small>ريال</small></strong>${pct(i)?`<s>${num(i.before)}</s><span class="off">خصم <bdi dir="ltr">${pct(i)}%</bdi></span>`:''}`:'<strong class="ask">تحقق من السعر</strong>'}</span><span class="meta"><span>${esc(i.status)}${twin(i)?'، توافق بحثين':''}</span><span>${score(i)}/100</span></span></span>`;
+   n.innerHTML=`<canvas class="pic" aria-hidden="true"></canvas><span class="b">${i.isNew||(i.now&&!i.checked)?`<span class="tags">${i.isNew?'<span class="new">جديد</span>':''}${i.checked||!i.now?'':'<span class="un">السعر غير مؤكد</span>'}</span>`:''}<h3>${esc(i.title)}</h3><span class="pr">${i.now?`<strong>${num(i.now)} <small>ريال</small></strong>${pct(i)?`<s>${num(i.before)}</s><span class="off">خصم <bdi dir="ltr">${pct(i)}%</bdi></span>`:''}`:'<strong class="ask">تحقق من السعر</strong>'}</span><span class="meta"><span>${esc(i.status)}${twin(i)?'، توافق بحثين':''}</span><span>${score(i)}/100</span></span></span>`;
    if(e){n.style.animation='none';const a=document.activeElement===e;e.replaceWith(n);if(a)n.focus({preventScroll:true});if(prev===e)prev=n}else n.style.setProperty('--n',Math.min(fresh++,6));e=n;paint(n.querySelector('canvas'),i)}
   add(e)}
  bones();old.forEach(e=>{e.remove();moved=true});
