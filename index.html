@@ -119,6 +119,7 @@ label{display:block;font-size:14px;font-weight:500;margin-top:10px}
 .sp u{display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0}.sp i{display:block;height:100%;background:var(--c)}
 .cmp{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.cmp>b{flex:none;white-space:nowrap}
 a{color:var(--em)}
+#hmore{width:100%;margin-bottom:26px;background:none;border:1.5px solid var(--line);color:var(--soft)}
 dialog{border:0;border-radius:26px;background:var(--paper);color:var(--ink);padding:22px;width:min(420px,calc(100% - 32px))}
 dialog::backdrop{background:#083d2f99}
 dialog h2{font:900 20px/1.4 var(--disp);margin-bottom:6px}
@@ -144,7 +145,7 @@ dialog h2{font:900 20px/1.4 var(--disp);margin-bottom:6px}
    <form class="search" id="fq"><input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="رابط أو كلمات عن أي منتج" aria-label="ابحث برابط أو كلمات"><button class="go">بحث</button></form>
   </div>
   <div class="strip" id="cats"></div>
-  <div class="wrap"><div id="hrun"></div><div id="hnote"></div><div class="grid" id="hgrid"></div><div id="hempty"></div></div>
+  <div class="wrap"><div id="hrun"></div><div id="hnote"></div><div class="grid" id="hgrid"></div><button class="btn" id="hmore" hidden></button><div id="hempty"></div></div>
  </main>
  <main class="pane" id="companies" hidden>
   <div class="top"><div class="wrap"><div class="bar"><h1>الشركات</h1></div><p>اكتب اسم الشركة، فيبدأ البحث في متجرها وبائعها الرسمي فقط.</p></div></div>
@@ -314,12 +315,15 @@ function runBox(el,j){
  put(el.querySelector('small'),j.bg?'تقدر تطلع من المساحة، والبحث يكمل بالخلفية.':'خلّ المساحة مفتوحة حتى يكتمل البحث.')}
 const chips=(el,cur,on)=>{if(!el.children.length)el.innerHTML=[['all',{n:'الكل',c:'#0d5c46'}],...Object.entries(CATS)].map(([k,c])=>`<button class="chip" data-k="${k}" style="--c:${c.c}">${c.n}</button>`).join('');for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.k===cur())};
 const coDone=j=>!!j&&!j.stop&&j.parts.co?.s==='done';
+let showNo=false;
 function render(){
  chips($('cats'),()=>cat);chips($('ccats'),()=>ccat);
- const h=all().filter(i=>i.scope==='home').sort(order),f=h.filter(i=>cat==='all'||i.cat===cat);
+ const h=all().filter(i=>i.scope==='home').sort(order),fa=h.filter(i=>cat==='all'||i.cat===cat),lj=latest('home')?.id,old=i=>!i.now&&i.job!==lj,no=fa.filter(old).length,f=showNo?fa:fa.filter(i=>!old(i));
+ $('hmore').hidden=!no;$('hmore').textContent=showNo?'أخفِ المنتجات التي بلا سعر':`منتجات بلا سعر مؤكد: ${no}، اعرضها`;$('hmore').setAttribute('aria-expanded',showNo);
+
  const hj=latest('home'),seek=active(hj)&&(cat==='all'||!hj.parts[cat]||hj.parts[cat].s!=='done');cards($('hgrid'),f,!ready?4:seek?2:0);runBox($('hrun'),hj);
  put($('hnote'),!ready?'<div class="note">أفتح مساحتك…</div>':offline?'<div class="note">التخزين غير متاح في هذا العرض. افتح المساحة وأنت مسجّل الدخول.</div>':'');
- const em=$('hempty');if(f.length||!ready||seek)em.innerHTML='';else if(!em.children.length||em._k!==cat+h.length){em._k=cat+h.length;em.innerHTML=`<div class="empty"><canvas aria-hidden="true"></canvas><h2>${h.length?'لا عروض في هذه الفئة بعد':'اختر موسماً أو اكتب منتجاً'}</h2><p>تنزل العروض هنا واحداً بعد الآخر، ومع كل عرض تصميمه ومنشوره.</p></div>`;const C=CATS[cat]||CATS.beauty;paint(em.querySelector('canvas'),{cat:cat==='all'?'beauty':cat,type:'عرضك القادم',brand:'تصميم ومنشور جاهزان',icon:C.i})}
+ const em=$('hempty');if(fa.length||!ready||seek)em.innerHTML='';else if(!em.children.length||em._k!==cat+h.length){em._k=cat+h.length;em.innerHTML=`<div class="empty"><canvas aria-hidden="true"></canvas><h2>${h.length?'لا عروض في هذه الفئة بعد':'اختر موسماً أو اكتب منتجاً'}</h2><p>تنزل العروض هنا واحداً بعد الآخر، ومع كل عرض تصميمه ومنشوره.</p></div>`;const C=CATS[cat]||CATS.beauty;paint(em.querySelector('canvas'),{cat:cat==='all'?'beauty':cat,type:'عرضك القادم',brand:'تصميم ومنشور جاهزان',icon:C.i})}
  const cl=[...cos.values()].sort((a,b)=>b.at-a.at),cf=cl.filter(c=>ccat==='all'||c.cat===ccat);
  put($('clist'),cf.map(c=>{const n=all().filter(i=>i.scope===c.id).length,j=latest(c.id),re=!n&&!active(j)&&!coDone(j);return`<div><button data-co="${esc(c.id)}" style="--c:${(CATS[c.cat]||CATS.home).c}">${logo(c)}<span><h2>${esc(c.name)}</h2><p>${active(j)?'يبحث في المتجر الرسمي':n?'العروض الرسمية: '+n:re?'لم يكتمل البحث بعد':'لا عرض رسمي حالياً'}</p></span></button>${re?`<button class="btn" data-reco="${esc(c.id)}" style="width:100%;margin-top:6px" aria-label="أعد البحث عن ${esc(c.name)}">أعد البحث</button>`:''}</div>`}).join(''));
  put($('cempty'),cf.length||!ready?'':`<div class="empty"><h2>${cl.length?'لا شركات في هذه الفئة':'لا شركات بعد'}</h2><p>اكتب اسم أي شركة بالأعلى لتنشأ خانتها.</p></div>`);
@@ -405,6 +409,7 @@ addEventListener('hashchange',()=>{
  tag(from,'shot');let to2;
  const t=document.startViewTransition(()=>{tag(from,'');move();render();to2=pic();tag(to2,'shot')});
  t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).then(()=>{tag(to2,'')})});
+$('hmore').onclick=()=>{showNo=!showNo;render()};
 $('n1').onclick=()=>go('today');$('n2').onclick=()=>go('companies');
 addEventListener('click',e=>{const t=e.target,q=x=>t.closest(x);let b;
  if(b=q('.card')){openItem=b.dataset.id;opened.add(openItem+find(openItem)?.job);go('offer')}
